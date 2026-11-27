@@ -1,0 +1,237 @@
+.app-layout {
+  width: min(100% - 48px, 1440px);
+  height: 100vh;
+  height: 100dvh;
+  margin-inline: auto;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding-block: clamp(20px, 4vh, 48px);
+}
+
+.app-layout__body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: 24px;
+  min-height: 0;
+}
+
+.app-header {
+  flex: 0 0 auto;
+  margin-bottom: clamp(16px, 3vh, 32px);
+}
+
+.app-header__eyebrow,
+.app-content__eyebrow {
+  margin: 0 0 10px;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.app-header__title {
+  margin: 0;
+  color: #172033;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  letter-spacing: -0.04em;
+}
+
+.app-header__description {
+  margin: 10px 0 0;
+  color: #64748b;
+}
+
+.app-sidebar,
+.app-content {
+  min-height: 0;
+  overscroll-behavior: contain;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 4%);
+}
+
+.app-sidebar {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 24px 16px;
+}
+
+.app-sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 8px 18px;
+}
+
+.app-sidebar__title {
+  margin: 0;
+  color: #172033;
+  font-size: 1rem;
+}
+
+.app-sidebar__count {
+  display: grid;
+  min-width: 28px;
+  height: 28px;
+  padding-inline: 8px;
+  place-items: center;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.app-sidebar__list-frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.app-sidebar__list-container {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.app-sidebar__list-container::-webkit-scrollbar,
+.app-content__scroll-container::-webkit-scrollbar {
+  display: none;
+}
+
+.app-sidebar__list-container,
+.app-content__scroll-container {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.app-sidebar__list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-sidebar__item {
+  min-width: 0;
+}
+
+.app-content {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.app-content__scroll-container {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 48px;
+}
+
+.app-content__body {
+  display: flex;
+  width: 100%;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.app-content__icon {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 24px;
+  border-radius: 22px;
+  background: #eef2ff;
+}
+
+.app-content__icon::before {
+  position: absolute;
+  inset: 20px 24px;
+  border: 2px solid #818cf8;
+  border-radius: 5px;
+  content: "";
+}
+
+.app-content__icon::after {
+  position: absolute;
+  top: 31px;
+  left: 31px;
+  width: 10px;
+  height: 2px;
+  background: #818cf8;
+  box-shadow: 0 6px #818cf8;
+  content: "";
+}
+
+.app-content__eyebrow {
+  margin-bottom: 8px;
+}
+
+.app-content__title {
+  margin: 0;
+  color: #172033;
+  font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+  letter-spacing: -0.03em;
+}
+
+.app-content__description {
+  max-width: 360px;
+  margin: 12px 0 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.app-sidebar__scroll-indicator,
+.app-content__scroll-indicator {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  bottom: 0;
+  padding: 28px 8px 8px;
+  background: linear-gradient(transparent, #ffffff 45%);
+  color: #64748b;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .app-layout {
+    width: min(100% - 32px, 560px);
+    padding-block: clamp(16px, 3vh, 32px);
+  }
+
+  .app-layout__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, min(38vh, 380px)) minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .app-content__scroll-container {
+    padding: 32px 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-layout {
+    width: min(100% - 24px, 560px);
+  }
+
+  .app-sidebar,
+  .app-content {
+    border-radius: 16px;
+  }
+}
