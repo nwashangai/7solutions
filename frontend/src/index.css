@@ -1,12 +1,66 @@
 :root {
+  --color-page: #f4f6fa;
+  --color-page-text: #1f2937;
+  --color-heading: #172033;
+  --color-text: #263248;
+  --color-muted: #64748b;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #fafbfe;
+  --color-surface-hover: #f4f6ff;
+  --color-surface-accent: #eef2ff;
+  --color-surface-accent-muted: #f5f6ff;
+  --color-border: #e2e8f0;
+  --color-border-panel: #e6eaf2;
+  --color-border-control: #e8ebf2;
+  --color-border-subtle: #edf0f5;
+  --color-border-hover: #dce2f7;
+  --color-border-accent: #e0e7ff;
+  --color-accent: #4f46e5;
+  --color-accent-icon: #818cf8;
+  --color-focus: #a5b4fc;
+  --color-dust-neutral: #cbd5e1;
+  --color-dust-neutral-light: #d1d5db;
+  --color-dust-accent: #c7d2fe;
+
+  --shadow-panel: 0 4px 14px rgb(15 23 42 / 4%);
+  --shadow-layout: 0 12px 32px rgb(15 23 42 / 4%);
+  --shadow-control: 0 1px 2px rgb(15 23 42 / 4%);
+  --shadow-control-hover: 0 3px 8px rgb(79 70 229 / 8%);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius-small: 8px;
+  --radius-medium: 10px;
+  --radius-large: 14px;
+  --radius-card: 16px;
+  --radius-container: 20px;
+  --radius-pill: 999px;
+
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --focus-ring-width: 3px;
+  --size-icon-small: 24px;
+
+  --font-size-xs: 0.7rem;
+  --font-size-sm: 0.75rem;
+  --font-size-md: 0.85rem;
+  --font-size-base: 0.9rem;
+
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: #1f2937;
-  background: #f4f6fa;
+  color: var(--color-page-text);
+  background: var(--color-page);
 }
 
 * {

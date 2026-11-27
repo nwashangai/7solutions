@@ -1,14 +1,17 @@
 .item-button {
+  --item-button-animation-duration: 720ms;
+
+  position: relative;
   display: flex;
   width: 100%;
   min-height: 56px;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 1px solid #e8ebf2;
-  border-radius: 14px;
-  background: #fafbfe;
-  color: #263248;
+  gap: var(--space-3);
+  padding: var(--space-2-5) var(--space-3);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-large);
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -16,18 +19,35 @@
     background-color 140ms ease,
     border-color 140ms ease,
     box-shadow 140ms ease;
-  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+  box-shadow: var(--shadow-control);
+  overflow: hidden;
 }
 
 .item-button:hover {
-  border-color: #dce2f7;
-  background: #f4f6ff;
-  box-shadow: 0 3px 8px rgb(79 70 229 / 8%);
+  border-color: var(--color-border-hover);
+  background: var(--color-surface-hover);
+  box-shadow: var(--shadow-control-hover);
 }
 
 .item-button:focus-visible {
-  outline: 3px solid #a5b4fc;
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--border-width-strong);
+}
+
+.item-button--appearing {
+  animation: item-button-appear var(--item-button-animation-duration) ease-out
+    both;
+}
+
+.item-button--vanishing {
+  animation: item-button-dissolve var(--item-button-animation-duration) ease-out
+    forwards;
+  pointer-events: none;
+}
+
+.item-button--vanishing .item-button__dust {
+  animation: item-button-dust var(--item-button-animation-duration) ease-out
+    forwards;
 }
 
 .item-button__icon {
@@ -37,23 +57,122 @@
   height: 34px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid #e0e7ff;
+  border: var(--border-width) solid var(--color-border-accent);
   border-radius: 11px;
-  background: #f5f6ff;
+  background: var(--color-surface-accent-muted);
 }
 
 .item-button__icon::before {
   width: 8px;
   height: 8px;
-  border: 2px solid #818cf8;
+  border: var(--border-width-strong) solid var(--color-accent-icon);
   border-radius: 50%;
   content: "";
 }
 
 .item-button__name {
   overflow: hidden;
-  font-size: 0.9rem;
+  font-size: var(--font-size-base);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.item-button__dust {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(
+      circle at 18% 28%,
+      var(--color-dust-neutral) 0 2px,
+      transparent 2.5px
+    ),
+    radial-gradient(
+      circle at 34% 72%,
+      var(--color-focus) 0 1.5px,
+      transparent 2px
+    ),
+    radial-gradient(
+      circle at 48% 42%,
+      var(--color-dust-neutral-light) 0 2px,
+      transparent 2.5px
+    ),
+    radial-gradient(
+      circle at 63% 68%,
+      var(--color-dust-accent) 0 1.5px,
+      transparent 2px
+    ),
+    radial-gradient(
+      circle at 78% 34%,
+      var(--color-dust-neutral) 0 2px,
+      transparent 2.5px
+    ),
+    radial-gradient(
+      circle at 88% 76%,
+      var(--color-focus) 0 1.5px,
+      transparent 2px
+    );
+  pointer-events: none;
+}
+
+@keyframes item-button-appear {
+  0% {
+    opacity: 0;
+    filter: grayscale(1) blur(4px);
+    transform: translate(-22px, 6px) scale(0.82);
+  }
+
+  35% {
+    opacity: 0.85;
+    filter: grayscale(0.5) blur(0.5px);
+  }
+
+  100% {
+    opacity: 1;
+    filter: none;
+    transform: translate(0) scale(1);
+  }
+}
+
+@keyframes item-button-dissolve {
+  0% {
+    opacity: 1;
+    filter: none;
+    transform: translateX(0) scale(1);
+  }
+
+  35% {
+    opacity: 0.85;
+    filter: grayscale(0.5) blur(0.5px);
+    transform: translateX(2px) scale(0.99);
+  }
+
+  100% {
+    opacity: 0;
+    filter: grayscale(1) blur(4px);
+    transform: translate(22px, -6px) scale(0.82);
+  }
+}
+
+@keyframes item-button-dust {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scale(0.6);
+  }
+
+  25% {
+    opacity: 0.95;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(34px, -16px) scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-button {
+    --item-button-animation-duration: 1ms;
+  }
 }

@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { memo, useCallback, useRef } from "react";
 
 import { ItemButton } from "../item-button";
 import type { TodoItem } from "../../types/todo";
@@ -6,9 +6,28 @@ import { useScrollIndicators } from "./useScrollIndicators";
 
 interface SidebarProps {
   items: TodoItem[];
+  onItemSelect: (item: TodoItem) => void;
 }
 
-export const Sidebar = ({ items }: SidebarProps) => {
+interface SidebarItemProps {
+  item: TodoItem;
+  onItemSelect: (item: TodoItem) => void;
+}
+
+const SidebarItem = memo(({ item, onItemSelect }: SidebarItemProps) => {
+  const handleSelect = useCallback(
+    () => onItemSelect(item),
+    [item, onItemSelect],
+  );
+
+  return (
+    <li className="app-sidebar__item">
+      <ItemButton name={item.name} onSelect={handleSelect} />
+    </li>
+  );
+});
+
+export const Sidebar = ({ items, onItemSelect }: SidebarProps) => {
   const listContainerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const canScrollDown = useScrollIndicators(
@@ -28,13 +47,12 @@ export const Sidebar = ({ items }: SidebarProps) => {
       <div className="app-sidebar__list-frame">
         <div className="app-sidebar__list-container" ref={listContainerRef}>
           <ul className="app-sidebar__list" ref={listRef}>
-            {items.map((item, index) => (
-              <li
-                className="app-sidebar__item"
-                key={`${item.type}-${item.name}-${index}`}
-              >
-                <ItemButton name={item.name} />
-              </li>
+            {items.map((item) => (
+              <SidebarItem
+                item={item}
+                key={item.name}
+                onItemSelect={onItemSelect}
+              />
             ))}
           </ul>
         </div>

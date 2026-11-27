@@ -1,26 +1,45 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { TodoProvider } from "../../providers/TodoProvider";
 import { Content } from "./content";
 
 afterEach(cleanup);
 
 describe("Content", () => {
-  it("shows the main workspace placeholder", () => {
-    render(<Content />);
+  it("shows empty panels for every item type by default", () => {
+    render(
+      <TodoProvider>
+        <Content />
+      </TodoProvider>,
+    );
 
+    expect(screen.getByRole("region", { name: "Workspace" })).toBeTruthy();
     expect(
-      screen.getByRole("region", { name: "Your items, at a glance" }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText("This spacious area is ready for item details and actions."),
-    ).toBeTruthy();
+      screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent),
+    ).toEqual(["Fruit", "Vegetable"]);
+
+    for (const type of ["Fruit", "Vegetable"]) {
+      const panel = screen.getByRole("region", { name: type });
+      expect(within(panel).getByText("No items yet")).toBeTruthy();
+      expect(within(panel).queryByRole("list")).toBeNull();
+    }
   });
 
   it("shows scroll hints as the workspace content overflows", () => {
-    const { container } = render(<Content />);
+    const { container } = render(
+      <TodoProvider>
+        <Content />
+      </TodoProvider>,
+    );
     const workspace = container.querySelector(".app-content__scroll-container");
     expect(workspace).not.toBeNull();
     if (!workspace) return;

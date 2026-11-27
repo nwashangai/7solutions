@@ -1,13 +1,22 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { initialItems } from "../data/todo";
 import { TodoProvider, useTodo } from "./TodoProvider";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const TodoStateReader = ({ label }: { label: string }) => {
   const { items, selectedItems } = useTodo();
@@ -25,26 +34,20 @@ const TodoStateReader = ({ label }: { label: string }) => {
 };
 
 const TodoStateControls = () => {
-  const { items, setItems, setSelectedItems } = useTodo();
+  const { items, selectedItems, moveItemToSelected, moveItemToAvailable } =
+    useTodo();
 
   return (
     <>
       <button
-        onClick={() =>
-          setItems([...items, { type: "Bakery", name: "Bread" }])
-        }
+        onClick={() => moveItemToSelected(items[0])}
       >
-        Add item
+        Move first item
       </button>
       <button
-        onClick={() =>
-          setSelectedItems((selected) => ({
-            ...selected,
-            "item-1": (selected["item-1"] ?? 0) + 1,
-          }))
-        }
+        onClick={() => moveItemToAvailable(selectedItems.Fruit[0])}
       >
-        Select item
+        Return first fruit
       </button>
     </>
   );
@@ -64,7 +67,7 @@ describe("TodoProvider", () => {
     expect(screen.getByLabelText("todo selected").textContent).toBe("{}");
   });
 
-  it("shares item and selection updates with all consumers", () => {
+  it("moves an item into its type group and shares the update with consumers", () => {
     render(
       <TodoProvider>
         <TodoStateReader label="first" />
@@ -73,22 +76,125 @@ describe("TodoProvider", () => {
       </TodoProvider>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Add item" }));
-    fireEvent.click(screen.getByRole("button", { name: "Select item" }));
-    fireEvent.click(screen.getByRole("button", { name: "Select item" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move first item" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move first item" }));
 
-    const expectedItems = [...initialItems.map((item) => item.name), "Bread"].join(
-      "|",
-    );
+    const expectedItems = initialItems
+      .slice(2)
+      .map((item) => item.name)
+      .join("|");
+    const expectedSelectedItems = JSON.stringify({
+      Fruit: [initialItems[0]],
+      Vegetable: [initialItems[1]],
+    });
 
     for (const consumer of ["first", "second"]) {
       expect(screen.getByLabelText(`${consumer} items`).textContent).toBe(
         expectedItems,
       );
       expect(screen.getByLabelText(`${consumer} selected`).textContent).toBe(
-        '{"item-1":2}',
+        expectedSelectedItems,
       );
     }
+  });
+
+  it("appends a grouped item to the end of the available items", () => {
+    vi.useFakeTimers();
+
+    render(
+      <TodoProvider>
+        <TodoStateReader label="todo" />
+        <TodoStateControls />
+      </TodoProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Move first item" }));
+    expect(vi.getTimerCount()).toBe(1);
+    fireEvent.click(screen.getByRole("button", { name: "Return first fruit" }));
+    expect(vi.getTimerCount()).toBe(0);
+    act(() => vi.advanceTimersByTime(5000));
+
+    expect(screen.getByLabelText("todo items").textContent).toBe(
+      [...initialItems.slice(1), initialItems[0]]
+        .map((item) => item.name)
+        .join("|"),
+    );
+    expect(screen.getByLabelText("todo selected").textContent).toBe(
+      JSON.stringify({ Fruit: [] }),
+    );
+  });
+
+  it("clears active timers when the provider unmounts", () => {
+    vi.useFakeTimers();
+
+    const { unmount } = render(
+      <TodoProvider>
+        <TodoStateControls />
+      </TodoProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Move first item" }));
+    expect(vi.getTimerCount()).toBe(1);
+
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("returns each item after its own five-second timer", () => {
+    vi.useFakeTimers();
+
+    render(
+      <TodoProvider>
+        <TodoStateReader label="todo" />
+        <TodoStateControls />
+      </TodoProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Move first item" }));
+    act(() => vi.advanceTimersByTime(2500));
+    fireEvent.click(screen.getByRole("button", { name: "Move first item" }));
+
+    act(() => vi.advanceTimersByTime(2500));
+    expect(screen.getByLabelText("todo items").textContent).toBe(
+      [...initialItems.slice(2), initialItems[0]]
+        .map((item) => item.name)
+        .join("|"),
+    );
+    expect(screen.getByLabelText("todo selected").textContent).toBe(
+      JSON.stringify({
+        Fruit: [],
+        Vegetable: [initialItems[1]],
+      }),
+    );
+
+    act(() => vi.advanceTimersByTime(2500));
+    expect(screen.getByLabelText("todo items").textContent).toBe(
+      [...initialItems.slice(2), initialItems[0], initialItems[1]]
+        .map((item) => item.name)
+        .join("|"),
+    );
+    expect(screen.getByLabelText("todo selected").textContent).toBe(
+      JSON.stringify({ Fruit: [], Vegetable: [] }),
+    );
+  });
+
+  it("clears active timers when the page unloads", () => {
+    vi.useFakeTimers();
+
+    render(
+      <TodoProvider>
+        <TodoStateControls />
+      </TodoProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Move first item" }));
+    expect(vi.getTimerCount()).toBe(1);
+
+    act(() => {
+      window.dispatchEvent(new Event("pagehide"));
+    });
+
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("throws when useTodo is rendered outside a provider", () => {

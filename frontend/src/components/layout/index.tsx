@@ -5,13 +5,13 @@ import { Sidebar } from "./sidebar";
 import "./styles.css";
 
 export const Layout = () => {
-  const { items } = useTodo();
+  const { items, moveItemToSelected } = useTodo();
 
   return (
     <main className="app-layout">
       <Header />
       <div className="app-layout__body">
-        <Sidebar items={items} />
+        <Sidebar items={items} onItemSelect={moveItemToSelected} />
         <Content />
       </div>
     </main>

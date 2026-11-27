@@ -1,12 +1,19 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { TodoItem } from "../../types/todo";
 import { Sidebar } from "./sidebar";
 
 afterEach(cleanup);
+
+const onItemSelect = () => {};
 
 describe("Sidebar", () => {
   it("shows item buttons with names but without their types", () => {
@@ -15,7 +22,7 @@ describe("Sidebar", () => {
       { type: "Dairy", name: "Milk" },
     ];
 
-    render(<Sidebar items={items} />);
+    render(<Sidebar items={items} onItemSelect={onItemSelect} />);
 
     expect(screen.getByRole("complementary", { name: "Items" })).toBeTruthy();
     expect(screen.getByText("2")).toBeTruthy();
@@ -26,15 +33,36 @@ describe("Sidebar", () => {
   });
 
   it("shows an empty list when there are no items", () => {
-    render(<Sidebar items={[]} />);
+    render(<Sidebar items={[]} onItemSelect={onItemSelect} />);
 
     expect(screen.getByText("0")).toBeTruthy();
     expect(screen.getByRole("list").children).toHaveLength(0);
   });
 
+  it("preserves existing item buttons when an earlier item is removed", () => {
+    const items: TodoItem[] = [
+      { type: "Bakery", name: "Bread" },
+      { type: "Dairy", name: "Milk" },
+      { type: "Produce", name: "Carrot" },
+    ];
+    const { rerender } = render(
+      <Sidebar items={items} onItemSelect={onItemSelect} />,
+    );
+    const milkButton = screen.getByRole("button", { name: "Milk" });
+    const carrotButton = screen.getByRole("button", { name: "Carrot" });
+
+    rerender(
+      <Sidebar items={items.slice(1)} onItemSelect={onItemSelect} />,
+    );
+
+    expect(screen.getByRole("button", { name: "Milk" })).toBe(milkButton);
+    expect(screen.getByRole("button", { name: "Carrot" })).toBe(carrotButton);
+  });
+
   it("shows scroll hints as the item list overflows", () => {
     render(
       <Sidebar
+        onItemSelect={onItemSelect}
         items={[
           { type: "Bakery", name: "Bread" },
           { type: "Dairy", name: "Milk" },
